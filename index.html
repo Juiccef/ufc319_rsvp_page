@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UFC 319 - Du Plessis vs Chimaev | Championship Night</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#000000', 800: '#0A0A0A', 700: '#111111', 600: '#191919', 500: '#222222', 400: '#2A2A2A' },
+                        gold: { 400: '#D4AF37', 500: '#CA8A04', 600: '#A16207' },
+                        ufc: { red: '#d20a0a', darkred: '#aa0808' }
+                    },
+                    fontFamily: {
+                        display: ['"Bebas Neue"', 'sans-serif'],
+                        body: ['"Source Sans 3"', 'sans-serif'],
+                        ufc: ['"Oswald"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Source Sans 3', sans-serif; }
+        h1, h2, h3, h4, h5, h6, .font-display { font-family: 'Bebas Neue', sans-serif; }
+
+        /* Scroll-triggered fade-in */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glow effects */
+        .glow-red { text-shadow: 0 0 40px rgba(210, 10, 10, 0.5); }
+        .glow-gold { text-shadow: 0 0 30px rgba(212, 175, 55, 0.3); }
+        .glow-line { box-shadow: 0 0 20px rgba(210, 10, 10, 0.3); }
+
+        /* Hero background image */
+        .hero-bg {
+            background-image: url('./images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+        }
+
+        /* UFC Logo Style */
+        .ufc-logo {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 2rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Minimalist White Button (UFC Style) */
+        .btn-white {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-white:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #ffffff;
+        }
+        .btn-white:active {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* VS pulse */
+        @keyframes pulse-glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(210,10,10,0.5), 0 0 60px rgba(210,10,10,0.2); }
+            50% { text-shadow: 0 0 40px rgba(210,10,10,0.8), 0 0 80px rgba(210,10,10,0.4); }
+        }
+        .vs-pulse { animation: pulse-glow 2s ease-in-out infinite; }
+
+        /* Fight row hover */
+        .fight-row {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .fight-row:hover {
+            background-color: #191919;
+            border-color: #d20a0a;
+        }
+
+        /* Button disabled state */
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Button press animation */
+        .btn-gold.pressed {
+            animation: buttonPress 0.4s ease-out;
+        }
+        @keyframes buttonPress {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .vs-pulse { animation: none; }
+            .btn-gold { transition: none; }
+            * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+        }
+
+        /* ========== THEME TOGGLE ========== */
+        .theme-toggle {
+            width: 44px; height: 44px;
+            border: 1.5px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: border-color 0.3s ease, background 0.3s ease;
+        }
+        .theme-toggle:hover { border-color: rgba(255,255,255,0.5); }
+        .theme-toggle .icon-sun { display: none; }
+        .theme-toggle .icon-moon { display: block; }
+
+        /* Logo swap: dark mode shows white logo, light mode shows dark logo */
+        .logo-light { display: none; }
+        .logo-dark  { display: block; }
+
+        /* ========== LIGHT MODE ========== */
+        html.light body { background: #ffffff; color: #191919; }
+
+        /* Nav */
+        html.light nav { background: rgba(255,255,255,0.95) !important; border-color: #e5e5e5 !important; }
+        html.light nav a { color: #191919 !important; }
+        html.light nav a:hover { color: #d20a0a !important; }
+
+        /* Theme toggle in light mode */
+        html.light .theme-toggle { border-color: rgba(0,0,0,0.15); }
+        html.light .theme-toggle:hover { border-color: rgba(0,0,0,0.4); }
+        html.light .theme-toggle svg { color: #191919; }
+        html.light .theme-toggle .icon-sun { display: block; }
+        html.light .theme-toggle .icon-moon { display: none; }
+
+        /* Logo swap */
+        html.light .logo-light { display: block; }
+        html.light .logo-dark  { display: none; }
+
+        /* Buttons in light mode */
+        html.light .btn-white {
+            color: #191919; border-color: #191919;
+        }
+        html.light .btn-white:hover {
+            background: rgba(0,0,0,0.05); border-color: #191919;
+        }
+
+        /* Hero — keep image, adjust overlay */
+        html.light .hero-bg .bg-gradient-to-t { background: linear-gradient(to top, #ffffff, rgba(255,255,255,0.5), transparent) !important; }
+        html.light .hero-bg .bg-gradient-to-r { background: linear-gradient(to right, rgba(255,255,255,0.3), transparent, rgba(255,255,255,0.3)) !important; }
+        html.light .hero-bg h1 { color: #191919; }
+        html.light .hero-bg .text-gray-300 { color: #555 !important; }
+        html.light .hero-bg .bg-dark-600\/80 { background: rgba(255,255,255,0.8) !important; border-color: rgba(0,0,0,0.1) !important; }
+        html.light .hero-bg .text-white { color: #191919 !important; }
+        html.light .hero-bg .text-gold-400 { color: #d20a0a !important; }
+        html.light .hero-bg .border-white\/30 { border-color: rgba(25,25,25,0.3) !important; }
+        html.light .hero-bg .border-white\/30:hover { border-color: rgba(25,25,25,1) !important; }
+        html.light .hero-bg a.border-2 { color: #191919 !important; }
+        html.light .hero-bg .bg-gradient-to-t.from-dark-900 { background: linear-gradient(to top, #ffffff, transparent) !important; }
+
+        /* Stats bar */
+        html.light .bg-dark-700.border-y { background: #f5f5f5 !important; border-color: #e5e5e5 !important; }
+        html.light [data-count] { color: #191919 !important; }
+
+        /* Section backgrounds */
+        html.light .bg-dark-900 { background: #ffffff !important; }
+        html.light .bg-dark-800 { background: #f5f5f5 !important; }
+
+        /* Section headings */
+        html.light h2 { color: #191919 !important; }
+        html.light h2 .text-ufc-red { color: #d20a0a !important; }
+        html.light h2 .text-gold-400 { color: #d20a0a !important; }
+        html.light .glow-line { box-shadow: none; }
+
+        /* Fighter cards */
+        html.light .bg-dark-700 { background: #ffffff !important; border-color: #e5e5e5 !important; }
+        html.light .bg-dark-700:hover { border-color: #d20a0a !important; }
+        html.light .bg-dark-700 h3 { color: #191919 !important; }
+        html.light .bg-dark-700 .text-gray-400 { color: #555 !important; }
+        html.light .bg-dark-700 .text-gray-500 { color: #777 !important; }
+        html.light .bg-dark-700 .text-gray-600 { color: #999 !important; }
+        html.light .bg-dark-700 .font-display.text-white { color: #191919 !important; }
+        html.light .bg-dark-700 .font-bold.text-white { color: #191919 !important; }
+        html.light .bg-dark-700 .border-white\/5 { border-color: #e5e5e5 !important; }
+
+        /* Fight card rows */
+        html.light .fight-row { background: #ffffff !important; border-color: #e5e5e5 !important; }
+        html.light .fight-row:hover { background: #f5f5f5 !important; border-color: #d20a0a !important; }
+        html.light .fight-row .text-white { color: #191919 !important; }
+        html.light .fight-row .text-gray-500 { color: #777 !important; }
+        html.light .fight-row .text-gray-300 { color: #333 !important; }
+        html.light .bg-dark-600 { background: #ffffff !important; border-color: #e5e5e5 !important; }
+
+        /* Divider lines */
+        html.light .bg-ufc-red\/30 { background: rgba(210,10,10,0.15) !important; }
+        html.light .bg-white\/10 { background: #e5e5e5 !important; }
+
+        /* Event info cards */
+        html.light .text-gray-500 { color: #777 !important; }
+
+        /* Testimonials */
+        html.light .text-gold-400.fill-current { color: #d20a0a !important; }
+        html.light .hover\:border-gold-400\/20:hover { border-color: #d20a0a !important; }
+
+        /* RSVP form */
+        html.light .bg-ufc-red\/5 { background: rgba(210,10,10,0.03) !important; }
+        html.light label { color: #555 !important; }
+        html.light input, html.light select {
+            background: #f5f5f5 !important;
+            border-color: #e5e5e5 !important;
+            color: #191919 !important;
+        }
+        html.light input::placeholder { color: #aaa !important; }
+        html.light input:focus, html.light select:focus { border-color: #d20a0a !important; }
+        html.light .btn-white.font-display {
+            background: #d20a0a !important;
+            color: #ffffff !important;
+            border-color: #d20a0a !important;
+        }
+        html.light .btn-white.font-display:hover {
+            background: #aa0808 !important;
+            border-color: #aa0808 !important;
+        }
+
+        /* Footer stays dark */
+        html.light footer { background: #191919 !important; border-color: rgba(255,255,255,0.05) !important; }
+        html.light footer h5 { color: #999 !important; }
+        html.light footer p, html.light footer li, html.light footer a { color: inherit; }
+    </style>
+</head>
+<body class="bg-dark-900 text-white font-body overflow-x-hidden">
+
+    <!-- ========== NAVIGATION ========== -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-dark-900/90 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="cursor-pointer flex items-center gap-2 justify-center">
+                <img src="./images/ufc-logo-dark.png" alt="UFC" class="logo-dark h-16 w-auto">
+                <img src="./images/ufc-logo.png" alt="UFC" class="logo-light h-16 w-auto">
+                <span class="font-display text-3xl text-ufc-red">319</span>
+            </a>
+            <div class="hidden md:flex items-center gap-10">
+                <a href="#matchup" class="text-sm font-semibold text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer uppercase tracking-widest">Matchup</a>
+                <a href="#card" class="text-sm font-semibold text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer uppercase tracking-widest">Fight Card</a>
+                <a href="#info" class="text-sm font-semibold text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer uppercase tracking-widest">Details</a>
+                <a href="#rsvp" class="text-sm font-semibold text-gray-400 hover:text-white transition-colors duration-200 cursor-pointer uppercase tracking-widest">RSVP</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="theme-toggle" class="theme-toggle" aria-label="Toggle light/dark mode">
+                    <!-- Moon icon (shown in dark mode → click to go light) -->
+                    <svg class="icon-moon w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <!-- Sun icon (shown in light mode → click to go dark) -->
+                    <svg class="icon-sun w-5 h-5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+                <a href="#rsvp" class="btn-white text-sm font-bold px-5 py-2.5 uppercase tracking-wider">
+                    Get Tickets
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== HERO — FULL IMAGE BACKGROUND ========== -->
+    <section class="relative min-h-screen flex items-end overflow-hidden hero-bg">
+        <!-- Dark overlays for readability -->
+        <div class="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/60 to-dark-900/30"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-dark-900/40 via-transparent to-dark-900/40"></div>
+
+        <!-- Content pinned to bottom -->
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-6 pb-16 md:pb-24 pt-[60vh] md:pt-[50vh]">
+
+            <!-- UFC 319 Title -->
+            <div class="text-center space-y-5">
+                <div class="inline-block bg-dark-600/80 backdrop-blur-sm px-4 py-1.5 border border-white/10">
+                    <span class="text-white text-xs font-bold uppercase tracking-[0.4em]">Middleweight Championship</span>
+                </div>
+
+                <h1 class="font-display text-6xl md:text-8xl lg:text-9xl tracking-wider text-white leading-none">
+                    DU PLESSIS <span class="text-ufc-red">VS</span> CHIMAEV
+                </h1>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 text-gray-300 text-sm uppercase tracking-[0.25em] font-semibold">
+                    <span>SAT, AUG 16</span>
+                    <span class="w-1 h-1 rounded-full bg-ufc-red inline-block"></span>
+                    <span>UNITED CENTER</span>
+                    <span class="w-1 h-1 rounded-full bg-ufc-red inline-block"></span>
+                    <span>CHICAGO, IL</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                    <a href="#rsvp" class="btn-white text-lg px-12 py-4 uppercase tracking-[0.2em] inline-block">
+                        Buy Tickets
+                    </a>
+                    <a href="#card" class="border-2 border-white/30 hover:border-white text-white font-bold text-lg px-12 py-4 uppercase tracking-[0.2em] transition-colors duration-200 cursor-pointer inline-block">
+                        View Card
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom hard fade -->
+        <div class="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-dark-900 to-transparent"></div>
+    </section>
+
+    <!-- ========== STATS BAR ========== -->
+    <section class="bg-dark-700 border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-10">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="reveal">
+                    <div class="font-display text-5xl text-white" data-count="50">0</div>
+                    <p class="text-gray-500 text-sm uppercase tracking-widest mt-1">Thousand Fans</p>
+                </div>
+                <div class="reveal">
+                    <div class="font-display text-5xl text-white" data-count="12">0</div>
+                    <p class="text-gray-500 text-sm uppercase tracking-widest mt-1">Total Fights</p>
+                </div>
+                <div class="reveal">
+                    <div class="font-display text-5xl text-white" data-count="5">0</div>
+                    <p class="text-gray-500 text-sm uppercase tracking-widest mt-1">Championship Rounds</p>
+                </div>
+                <div class="reveal">
+                    <div class="font-display text-5xl text-white" data-count="1">0</div>
+                    <p class="text-gray-500 text-sm uppercase tracking-widest mt-1">Night to Remember</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FIGHTER MATCHUP DETAILS ========== -->
+    <section id="matchup" class="py-24 px-6 bg-dark-900">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="font-display text-5xl md:text-6xl text-center tracking-wider mb-4 reveal">CHAMPIONSHIP <span class="text-ufc-red">MATCHUP</span></h2>
+            <div class="w-20 h-1 bg-ufc-red mx-auto mb-16 glow-line reveal"></div>
+
+            <div class="grid md:grid-cols-2 gap-8 reveal">
+                <!-- Du Plessis Card -->
+                <div class="bg-dark-700 border border-white/5 hover:border-ufc-red/30 transition-colors duration-200 cursor-pointer group">
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h3 class="font-display text-4xl tracking-wider">DRICUS DU PLESSIS</h3>
+                                <p class="text-ufc-red font-bold text-sm uppercase tracking-widest">Middleweight Champion</p>
+                            </div>
+                            <div class="w-16 h-16 rounded-full bg-ufc-red/10 border border-ufc-red/30 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-ufc-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z"/></svg>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 leading-relaxed mb-8">A striking specialist bringing experience, toughness, and a sharp technical game. Known for precision striking and dominant octagon control. Ready to defend his title with authority in front of 50,000 fans.</p>
+                        <div class="grid grid-cols-3 gap-4 border-t border-white/5 pt-6">
+                            <div>
+                                <p class="font-display text-3xl text-white">21-2</p>
+                                <p class="text-gray-500 text-xs uppercase tracking-widest">Record</p>
+                            </div>
+                            <div>
+                                <p class="font-display text-3xl text-white">91%</p>
+                                <p class="text-gray-500 text-xs uppercase tracking-widest">Win Rate</p>
+                            </div>
+                            <div>
+                                <p class="font-display text-3xl text-white">13 KO</p>
+                                <p class="text-gray-500 text-xs uppercase tracking-widest">Knockouts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chimaev Card -->
+                <div class="bg-dark-700 border border-white/5 hover:border-gold-400/30 transition-colors duration-200 cursor-pointer group">
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h3 class="font-display text-4xl tracking-wider">KHAMZAT CHIMAEV</h3>
+                                <p class="text-gold-400 font-bold text-sm uppercase tracking-widest">Undefeated Challenger</p>
+                            </div>
+                            <div class="w-16 h-16 rounded-full bg-gold-400/10 border border-gold-400/30 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 leading-relaxed mb-8">An explosive all-around fighter with devastating wrestling and striking combinations. His hunger for the belt is evident in every fight. Undefeated and unstoppable, this is his moment to make championship history.</p>
+                        <div class="grid grid-cols-3 gap-4 border-t border-white/5 pt-6">
+                            <div>
+                                <p class="font-display text-3xl text-white">14-0</p>
+                                <p class="text-gray-500 text-xs uppercase tracking-widest">Record</p>
+                            </div>
+                            <div>
+                                <p class="font-display text-3xl text-white">100%</p>
+                                <p class="text-gray-500 text-xs uppercase tracking-widest">Win Rate</p>
+                            </div>
+                            <div>
+                                <p class="font-display text-3xl text-white">6 KO</p>
+                                <p class="text-gray-500 text-xs uppercase tracking-widest">Knockouts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FIGHT CARD ========== -->
+    <section id="card" class="py-24 px-6 bg-dark-800">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="font-display text-5xl md:text-6xl text-center tracking-wider mb-4 reveal">FIGHT <span class="text-ufc-red">CARD</span></h2>
+            <div class="w-20 h-1 bg-ufc-red mx-auto mb-16 glow-line reveal"></div>
+
+            <!-- Main Card -->
+            <div class="reveal mb-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="h-px flex-1 bg-ufc-red/30"></div>
+                    <h3 class="font-display text-2xl text-ufc-red tracking-[0.3em]">MAIN CARD</h3>
+                    <div class="h-px flex-1 bg-ufc-red/30"></div>
+                </div>
+                <div class="space-y-2">
+                    <div class="fight-row bg-dark-600 border border-white/5 p-5 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-6">
+                                <span class="text-ufc-red font-display text-lg w-6">C</span>
+                                <div>
+                                    <p class="font-bold text-white text-lg">Du Plessis vs Chimaev</p>
+                                    <p class="text-gray-500 text-sm">Middleweight Championship &bull; 5 Rounds</p>
+                                </div>
+                            </div>
+                            <span class="hidden sm:inline-block bg-ufc-red/10 text-ufc-red text-xs font-bold uppercase tracking-widest px-3 py-1 border border-ufc-red/20">Main Event</span>
+                        </div>
+                    </div>
+                    <div class="fight-row bg-dark-600 border border-white/5 p-5 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-6">
+                                <span class="text-white font-display text-lg w-6">#2</span>
+                                <div>
+                                    <p class="font-bold text-white text-lg">Michael Venom Page vs Jared Cannonier</p>
+                                    <p class="text-gray-500 text-sm">Middleweight &bull; 3 Rounds</p>
+                                </div>
+                            </div>
+                            <span class="hidden sm:inline-block text-gray-500 text-xs font-bold uppercase tracking-widest">Main Card</span>
+                        </div>
+                    </div>
+                    <div class="fight-row bg-dark-600 border border-white/5 p-5 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-6">
+                                <span class="text-white font-display text-lg w-6">#3</span>
+                                <div>
+                                    <p class="font-bold text-white text-lg">Carlos Prates vs Geoff Neal</p>
+                                    <p class="text-gray-500 text-sm">Welterweight &bull; 3 Rounds</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fight-row bg-dark-600 border border-white/5 p-5 cursor-pointer">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-6">
+                                <span class="text-white font-display text-lg w-6">#4</span>
+                                <div>
+                                    <p class="font-bold text-white text-lg">Lerone Murphy vs Aaron Pico</p>
+                                    <p class="text-gray-500 text-sm">Featherweight &bull; 3 Rounds</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prelims -->
+            <div class="reveal mb-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="h-px flex-1 bg-white/10"></div>
+                    <h3 class="font-display text-2xl text-gray-400 tracking-[0.3em]">PRELIMS</h3>
+                    <div class="h-px flex-1 bg-white/10"></div>
+                </div>
+                <div class="space-y-2">
+                    <div class="fight-row bg-dark-600 border border-white/5 p-5 cursor-pointer">
+                        <div class="flex items-center gap-6">
+                            <span class="text-gray-500 font-display text-lg w-6">#5</span>
+                            <div>
+                                <p class="font-bold text-white text-lg">Tim Elliott vs Kai Asakura</p>
+                                <p class="text-gray-500 text-sm">Flyweight &bull; 3 Rounds</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ========== EVENT INFO ========== -->
+    <section id="info" class="py-24 px-6 bg-dark-900">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="font-display text-5xl md:text-6xl text-center tracking-wider mb-4 reveal">EVENT <span class="text-ufc-red">DETAILS</span></h2>
+            <div class="w-20 h-1 bg-ufc-red mx-auto mb-16 glow-line reveal"></div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+                <div class="bg-dark-700 border border-white/5 p-8 text-center hover:border-ufc-red/20 transition-colors duration-200">
+                    <svg class="w-8 h-8 text-ufc-red mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <p class="font-display text-2xl tracking-wider text-white mb-1">AUGUST 16</p>
+                    <p class="text-gray-500 text-sm">Saturday, 2025</p>
+                </div>
+                <div class="bg-dark-700 border border-white/5 p-8 text-center hover:border-ufc-red/20 transition-colors duration-200">
+                    <svg class="w-8 h-8 text-ufc-red mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <p class="font-display text-2xl tracking-wider text-white mb-1">7:00 PM CT</p>
+                    <p class="text-gray-500 text-sm">Doors at 5:00 PM</p>
+                </div>
+                <div class="bg-dark-700 border border-white/5 p-8 text-center hover:border-ufc-red/20 transition-colors duration-200">
+                    <svg class="w-8 h-8 text-ufc-red mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <p class="font-display text-2xl tracking-wider text-white mb-1">UNITED CENTER</p>
+                    <p class="text-gray-500 text-sm">Chicago, Illinois</p>
+                </div>
+                <div class="bg-dark-700 border border-white/5 p-8 text-center hover:border-ufc-red/20 transition-colors duration-200">
+                    <svg class="w-8 h-8 text-ufc-red mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+                    <p class="font-display text-2xl tracking-wider text-white mb-1">FROM $150</p>
+                    <p class="text-gray-500 text-sm">Premium Available</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== TESTIMONIALS ========== -->
+    <section class="py-24 px-6 bg-dark-800">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="font-display text-5xl md:text-6xl text-center tracking-wider mb-4 reveal">WHAT FANS <span class="text-gold-400">SAY</span></h2>
+            <div class="w-20 h-1 bg-gold-400 mx-auto mb-16 reveal"></div>
+
+            <div class="grid md:grid-cols-3 gap-6 reveal">
+                <div class="bg-dark-700 border border-white/5 p-8 hover:border-gold-400/20 transition-colors duration-200">
+                    <div class="flex gap-1 mb-4">
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed mb-6">"Absolutely incredible experience. The energy in the stadium was unlike anything I've ever felt. Every fight was action-packed from start to finish."</p>
+                    <div class="border-t border-white/5 pt-4">
+                        <p class="font-bold text-white text-sm">Marcus Johnson</p>
+                        <p class="text-gray-600 text-xs">Chicago, Illinois</p>
+                    </div>
+                </div>
+
+                <div class="bg-dark-700 border border-white/5 p-8 hover:border-gold-400/20 transition-colors duration-200">
+                    <div class="flex gap-1 mb-4">
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed mb-6">"Best championship fight I've ever witnessed. The skill level was unmatched. Du Plessis proved why he's the champion. Worth every penny of the trip."</p>
+                    <div class="border-t border-white/5 pt-4">
+                        <p class="font-bold text-white text-sm">Sarah Martinez</p>
+                        <p class="text-gray-600 text-xs">Denver, Colorado</p>
+                    </div>
+                </div>
+
+                <div class="bg-dark-700 border border-white/5 p-8 hover:border-gold-400/20 transition-colors duration-200">
+                    <div class="flex gap-1 mb-4">
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        <svg class="w-4 h-4 text-gold-400 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed mb-6">"The production quality and crowd atmosphere made this an unforgettable night. Already booked for the next championship. This is what MMA is all about."</p>
+                    <div class="border-t border-white/5 pt-4">
+                        <p class="font-bold text-white text-sm">David Chen</p>
+                        <p class="text-gray-600 text-xs">Los Angeles, California</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== RSVP / REGISTRATION ========== -->
+    <section id="rsvp" class="py-24 px-6 bg-dark-900 relative">
+        <!-- Background accent -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-ufc-red/5 rounded-full blur-[150px]"></div>
+
+        <div class="max-w-xl mx-auto relative z-10">
+            <h2 class="font-display text-5xl md:text-6xl text-center tracking-wider mb-4 reveal">SECURE YOUR <span class="text-ufc-red">SEAT</span></h2>
+            <p class="text-center text-gray-500 mb-12 reveal">Be part of the most electrifying championship night of the year</p>
+
+            <form id="rsvp-form" class="space-y-5 reveal">
+                <div>
+                    <label for="name" class="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-widest">Full Name</label>
+                    <input id="name" type="text" placeholder="Your name"
+                        class="w-full px-5 py-4 bg-dark-700 border border-white/10 text-white placeholder-gray-600 focus:border-ufc-red focus:outline-none transition-colors duration-200">
+                </div>
+                <div>
+                    <label for="email" class="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-widest">Email Address</label>
+                    <input id="email" type="email" placeholder="your@email.com"
+                        class="w-full px-5 py-4 bg-dark-700 border border-white/10 text-white placeholder-gray-600 focus:border-ufc-red focus:outline-none transition-colors duration-200">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="tickets" class="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-widest">Tickets</label>
+                        <select id="tickets"
+                            class="w-full px-5 py-4 bg-dark-700 border border-white/10 text-white focus:border-ufc-red focus:outline-none transition-colors duration-200 cursor-pointer appearance-none">
+                            <option>1</option>
+                            <option>2</option>
+                            <option>3</option>
+                            <option>4+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="state" class="block text-xs font-bold text-gray-400 mb-2 uppercase tracking-widest">State</label>
+                        <input id="state" type="text" placeholder="Georgia"
+                            class="w-full px-5 py-4 bg-dark-700 border border-white/10 text-white placeholder-gray-600 focus:border-ufc-red focus:outline-none transition-colors duration-200">
+                    </div>
+                </div>
+                <button type="submit" disabled
+                    class="w-full btn-gold font-display text-2xl tracking-[0.2em] py-5 mt-4">
+                    CLAIM YOUR TICKETS
+                </button>
+                <div class="flex items-center justify-center gap-6 text-gray-600 text-xs pt-2">
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Instant confirmation
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        Presale access
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        VIP updates
+                    </span>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- ========== REGISTRATION POPUP ========== -->
+    <div id="success-popup" class="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] opacity-0 transition-opacity duration-300 pointer-events-none">
+        <div class="bg-dark-700 border border-white/10 rounded-lg px-8 py-4 shadow-2xl flex items-center gap-3">
+            <svg class="w-6 h-6 text-green-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            <div>
+                <p class="font-bold text-white">Registration Successful!</p>
+                <p class="text-gray-400 text-sm">You're all set for UFC 319</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="bg-dark-800 border-t border-white/5 py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <p class="font-display text-3xl tracking-wider text-white mb-3">UFC <span class="text-ufc-red">319</span></p>
+                    <p class="text-gray-600 text-sm leading-relaxed">The ultimate championship experience. Chicago, August 2025.</p>
+                </div>
+                <div>
+                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Navigate</h5>
+                    <ul class="space-y-3">
+                        <li><a href="#matchup" class="text-gray-500 hover:text-white transition-colors duration-200 text-sm cursor-pointer">Matchup</a></li>
+                        <li><a href="#card" class="text-gray-500 hover:text-white transition-colors duration-200 text-sm cursor-pointer">Fight Card</a></li>
+                        <li><a href="#info" class="text-gray-500 hover:text-white transition-colors duration-200 text-sm cursor-pointer">Event Details</a></li>
+                        <li><a href="#rsvp" class="text-gray-500 hover:text-white transition-colors duration-200 text-sm cursor-pointer">Get Tickets</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Contact</h5>
+                    <ul class="space-y-3 text-gray-500 text-sm">
+                        <li>support@ufc319.com</li>
+                        <li>(800) 555-UFC9</li>
+                        <li>Chicago, Illinois</li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Follow</h5>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-500 hover:text-white transition-colors duration-200 text-sm cursor-pointer">Instagram</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-white transition-colors duration-200 text-sm cursor-pointer">Twitter / X</a></li>
+                        <li><a href="#" class="text-gray-500 hover:text-white transition-colors duration-200 text-sm cursor-pointer">YouTube</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-700 text-xs">&copy; 2025 UFC Championship Events. All rights reserved.</p>
+                <p class="text-gray-700 text-xs">Designed for Youssef Garas</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script>
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Counter animation
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counters = entry.target.querySelectorAll('[data-count]');
+                    counters.forEach(counter => {
+                        const target = parseInt(counter.dataset.count);
+                        let current = 0;
+                        const step = target / 60;
+                        const timer = setInterval(() => {
+                            current += step;
+                            if (current >= target) {
+                                counter.textContent = target;
+                                clearInterval(timer);
+                            } else {
+                                counter.textContent = Math.floor(current);
+                            }
+                        }, 16);
+                    });
+                    counterObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('[data-count]').forEach(el => {
+            counterObserver.observe(el.closest('section') || el.parentElement);
+        });
+
+        // Theme toggle
+        const toggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        // Check saved preference
+        if (localStorage.getItem('theme') === 'light') {
+            html.classList.add('light');
+        }
+
+        toggle.addEventListener('click', () => {
+            html.classList.toggle('light');
+            localStorage.setItem('theme', html.classList.contains('light') ? 'light' : 'dark');
+        });
+
+        // Form submission and validation
+        const form = document.getElementById('rsvp-form');
+        const submitButton = form.querySelector('button[type="submit"]');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const ticketsInput = document.getElementById('tickets');
+        const stateInput = document.getElementById('state');
+
+        // Validate form on input
+        const validateForm = () => {
+            const isValid = nameInput.value.trim() && emailInput.value.trim() && stateInput.value.trim();
+            submitButton.disabled = !isValid;
+        };
+
+        nameInput.addEventListener('input', validateForm);
+        emailInput.addEventListener('input', validateForm);
+        stateInput.addEventListener('input', validateForm);
+        ticketsInput.addEventListener('change', validateForm);
+
+        // Form submission with button animation
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Add press animation
+            submitButton.classList.add('pressed');
+
+            setTimeout(() => {
+                const popup = document.getElementById('success-popup');
+                popup.classList.remove('opacity-0');
+                popup.classList.add('pointer-events-auto');
+
+                form.reset();
+                submitButton.disabled = true;
+                submitButton.classList.remove('pressed');
+
+                setTimeout(() => {
+                    popup.classList.add('opacity-0');
+                    popup.classList.remove('pointer-events-auto');
+                }, 4000);
+            }, 400);
+        });
+    </script>
+</body>
+</html>
